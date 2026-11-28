@@ -328,10 +328,15 @@ export async function moveWish(childId, id, dir) {
 }
 
 // ---- 予約 ----
+// 全角・半角、空白や記号の違いを無視した書名
+const titleKey = t => String(t || '').normalize('NFKC').toLowerCase().replace(/[\s・!?、。,.「」『』()（）〜~ー\-:：]/g, '');
+
 // 子供ごとの予約候補: 新刊 → シリーズの次の巻 → 借りたい本（未予約）の順。予約済みは別に返す
 export async function reservationPlan() {
   const kids = await children();
   const hiddenKeys = new Set(await db.getSetting('reserveHidden', []));
+  // 過去のメモの本と ISBN つきの本が別々に登録されていることがあるので、借りたことがあるかは書名で見る
+  const borrowedTitles = new Set((await familyHistory()).map(l => titleKey(l.book.title)));
   const plan = [];
   for (const child of kids) {
     const wishes = await wishesOf(child.id);
@@ -359,10 +364,12 @@ export async function reservationPlan() {
     // 次の巻がまだ登録されていないシリーズ（シリーズ詳細で追加してもらう）
     const needVolume = reading.filter(s => !s.next);
     const isHidden = it => hiddenKeys.has(`${child.id}|${it.book.id}`);
-    const shown = list => list.filter(it => !isHidden(it));
+    // 家族の誰かが借りたことがある本と、まだ発売されていない新刊は候補に出さない（発売月になったら出る）
+    const skip = it => borrowedTitles.has(titleKey(it.book.title)) || it.upcoming;
+    const shown = list => list.filter(it => !isHidden(it) && !skip(it));
     plan.push({
       child, releases: shown(releases), series: shown(series), pending: shown(pending), reserved, needVolume,
-      hidden: [...releases, ...series, ...pending].filter(isHidden),
+      hidden: [...releases, ...series, ...pending].filter(it => isHidden(it) && !skip(it)),
     });
   }
   return plan;

@@ -1,6 +1,6 @@
 // 新刊のお知らせ。読み進めているシリーズを国立国会図書館サーチで調べ、
 // 本棚にあるいちばん大きい巻より後の巻（巻数がない本は、いちばん新しい出版月より後に出た本）を見つける。
-// 発売の少し前から載る本もあるので、その場合は「発売予定」として知らせる
+// 発売の少し前から載る本もあるが、お知らせには発売月になってから出す
 import * as db from './db.js';
 import * as lib from './library.js';
 import { searchSeries, parseVolume, normalizePubdate } from './biblio.js';
@@ -9,7 +9,8 @@ const CHECK_EVERY_DAYS = 3;
 const norm = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s・!?、。,.「」『』()〜~ー\-:：!！?？]/g, '');
 
 export async function releases() {
-  return (await db.getSetting('newReleases', [])).filter(r => !r.dismissed);
+  const d = new Date(), thisMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  return (await db.getSetting('newReleases', [])).filter(r => !r.dismissed && (r.pubdate || '').slice(0, 7) <= thisMonth);
 }
 
 export async function dismissRelease(isbn) {
