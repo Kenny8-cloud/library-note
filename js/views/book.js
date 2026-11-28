@@ -1,7 +1,7 @@
 // S-07 本の詳細。書誌情報の編集、貸出日の修正・削除、借りたい本への追加。
 import * as lib from '../library.js';
 import { format as formatIsbn, toIsbn13 } from '../isbn.js';
-import { esc, cover, formatDate, today, toast } from '../ui.js';
+import { esc, cover, formatDate, today, toast, ask } from '../ui.js';
 import { topBack } from '../app.js';
 import { searchTitle } from '../biblio.js';
 import { searchParts } from '../ocr.js';
@@ -273,7 +273,7 @@ export default async function book(root, ctx, [bookId]) {
     }
     const del = e.target.closest('[data-del]');
     if (del) {
-      if (!confirm('この貸出記録を削除しますか？')) return;
+      if (!(await ask('この貸出記録を削除しますか？', "削除する"))) return;
       await lib.deleteLoan(del.dataset.del);
       toast('削除しました');
       // この子の記録がなくなったら本棚へ戻る
@@ -282,7 +282,7 @@ export default async function book(root, ctx, [bookId]) {
     }
     if (e.target.id === 'delete-book') {
       const n = loans.length;
-      if (!confirm(`「${b.title}」を本棚から削除しますか？${n ? `\n家族の貸出記録 ${n}件も消えます。` : ''}\n元に戻せません。`)) return;
+      if (!(await ask(`「${b.title}」を本棚から削除しますか？${n ? `\n家族の貸出記録 ${n}件も消えます。` : ''}\n元に戻せません。`, "削除する"))) return;
       await lib.deleteBook(b.id);
       toast('本棚から削除しました');
       ctx.go('shelf');

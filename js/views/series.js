@@ -1,7 +1,7 @@
 // S-09 シリーズ詳細。巻の一覧（借りた／次の巻／未読）、状態の変更、巻数の付け直し、図書館データからの巻の追加。
 import * as lib from '../library.js';
 import { lookupIsbn, searchTitle } from '../biblio.js';
-import { esc, cover, formatDate, toast } from '../ui.js';
+import { esc, cover, formatDate, toast, ask } from '../ui.js';
 import { topBack } from '../app.js';
 
 const STATUS = [['reading', '読み進め中'], ['done', '完了'], ['paused', '中断']];
@@ -119,7 +119,7 @@ export default async function seriesView(root, ctx, [seriesId]) {
       return;
     }
     if (e.target.id === 'delete') {
-      if (!confirm(`「${series.title}」を削除しますか？\n本や貸出記録は消えません。`)) return;
+      if (!(await ask(`「${series.title}」を削除しますか？\n本や貸出記録は消えません。`, "削除する"))) return;
       await lib.deleteSeries(seriesId);
       toast('削除しました');
       ctx.go('shelf/series');

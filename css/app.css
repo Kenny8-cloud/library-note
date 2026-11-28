@@ -548,3 +548,5 @@ textarea.input { width: 100%; font-size: 15px; margin: 8px 0; }
 .add-wish .two-btn .btn { flex: 1; }
 .bulk-link { display: block; text-align: center; padding: 8px; font-size: 13px; color: var(--sub); text-decoration: none; border: 1px dashed var(--line); border-radius: 10px; }
 .kid-check { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; }
+.sheet-back.ask { z-index: 60; }
+.btn.danger { background: #b5452f; border-color: #b5452f; color: #fff; }

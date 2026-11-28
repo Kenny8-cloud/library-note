@@ -1,7 +1,7 @@
 // S-15 設定。段階1では子供の管理と、ファイルへの手動バックアップを扱う。
 import * as lib from '../library.js';
 import * as db from '../db.js';
-import { esc, KID_COLORS, toast, gradeLabel, today, APP_VERSION } from '../ui.js';
+import { esc, KID_COLORS, toast, gradeLabel, today, APP_VERSION, ask } from '../ui.js';
 import { topBack } from '../app.js';
 import { checkNewReleases } from '../releases.js';
 import { childForm, readChildForm } from './child-form.js';
@@ -102,8 +102,8 @@ export default async function settings(root, ctx) {
     const del = e.target.closest('[data-delete]');
     if (del) {
       const c = children.find(x => x.id === del.dataset.delete);
-      if (!confirm(`${c.name}を削除しますか？\n${c.name}の貸出履歴もすべて消えます。`)) return;
-      if (!confirm(`本当に削除しますか？ 元に戻せません。`)) return;
+      if (!(await ask(`${c.name}を削除しますか？\n${c.name}の貸出履歴もすべて消えます。`, "削除する"))) return;
+      if (!(await ask(`本当に削除しますか？ 元に戻せません。`, "削除する"))) return;
       await lib.deleteChild(c.id);
       toast('削除しました');
       ctx.refresh();
@@ -125,7 +125,7 @@ export default async function settings(root, ctx) {
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
-      if (!confirm(`${data.exportedAt ? new Date(data.exportedAt).toLocaleString('ja-JP') + ' の' : ''}バックアップを読み込みます。\n今のデータは上書きされます。よろしいですか？`)) return;
+      if (!(await ask(`${data.exportedAt ? new Date(data.exportedAt).toLocaleString('ja-JP') + ' の' : ''}バックアップを読み込みます。\n今のデータは上書きされます。よろしいですか？`, "読み込む"))) return;
       await db.importAll(data);
       toast('読み込みました');
       ctx.go('home');

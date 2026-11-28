@@ -1,7 +1,7 @@
 // 画面描画の小さな道具。テンプレート文字列に埋め込む値は必ず esc を通す。
 
 // 設定画面に表示する版。公開するたびに更新する（スマホが最新版か確かめるため）
-export const APP_VERSION = '3.35（2026-11-28）';
+export const APP_VERSION = '3.36（2026-11-28）';
 
 export function esc(v) {
   return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -169,4 +169,24 @@ export function gradeLabel(birthMonth) {
   if (grade > 9) return '';
   const age = now.getFullYear() - by - (now.getMonth() + 1 < bm ? 1 : 0);
   return `${age}歳`;
+}
+
+// 確認の画面。ブラウザの confirm は、ホーム画面に追加したアプリや一部のブラウザで出ずに「キャンセル」扱いになることがあるため、
+// アプリの中に出す。押されたボタンに応じて true / false を返す
+export function ask(message, okLabel = 'はい') {
+  return new Promise(resolve => {
+    const back = document.createElement('div');
+    back.className = 'sheet-back ask';
+    back.innerHTML = `<div class="sheet" role="alertdialog" aria-modal="true">
+      <p class="sheet-title" style="white-space:pre-line;margin:0">${esc(message)}</p>
+      <button class="btn danger" data-ans="1">${esc(okLabel)}</button>
+      <button class="btn ghost" data-ans="0">やめる</button></div>`;
+    const done = ok => { back.remove(); resolve(ok); };
+    back.addEventListener('click', e => {
+      const b = e.target.closest('[data-ans]');
+      if (b) done(b.dataset.ans === '1');
+      else if (e.target === back) done(false);
+    });
+    document.body.append(back);
+  });
 }
