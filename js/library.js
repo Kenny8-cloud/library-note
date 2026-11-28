@@ -329,7 +329,7 @@ export async function moveWish(childId, id, dir) {
 
 // ---- 予約 ----
 // 全角・半角、空白や記号の違いを無視した書名
-const titleKey = t => String(t || '').normalize('NFKC').toLowerCase().replace(/[\s・!?、。,.「」『』()（）〜~ー\-:：]/g, '');
+export const titleKey = t => String(t || '').normalize('NFKC').toLowerCase().replace(/[\s・!?、。,.「」『』()（）〜~ー\-:：]/g, '');
 
 // 子供ごとの予約候補: 新刊 → シリーズの次の巻 → 借りたい本（未予約）の順。予約済みは別に返す
 export async function reservationPlan() {

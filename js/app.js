@@ -21,10 +21,11 @@ import receipt from './views/receipt.js';
 import review from './views/review.js';
 import identify from './views/identify.js';
 import hall from './views/hall.js';
+import bulkRead from './views/bulk-read.js';
 
 const routes = {
   setup, home, shelf, scan, register, search, book, reserve, settings, import: importView,
-  series, 'series-new': seriesNew, wishlist, 'reserve-confirm': reserveConfirm, receipt, review, identify, hall,
+  series, 'series-new': seriesNew, wishlist, 'reserve-confirm': reserveConfirm, receipt, review, identify, hall, 'bulk-read': bulkRead,
 };
 const KID_KEY = 'current-child';
 
