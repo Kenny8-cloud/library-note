@@ -542,3 +542,7 @@ textarea.input { width: 100%; font-size: 15px; margin: 8px 0; }
 .hall-walk [data-walk="0,-1"] { grid-column: 1; grid-row: 2; }
 .hall-walk [data-walk="-1,0"] { grid-column: 2; grid-row: 2; }
 .hall-walk [data-walk="0,1"] { grid-column: 3; grid-row: 2; }
+.add-wish { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px; background: var(--paper); }
+.add-wish small { color: var(--sub); font-size: 12px; }
+.add-wish .two-btn { display: flex; gap: 8px; }
+.add-wish .two-btn .btn { flex: 1; }

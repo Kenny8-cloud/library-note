@@ -8,13 +8,15 @@ import { newId } from '../db.js';
 import { esc, cover, toast } from '../ui.js';
 import { topBack } from '../app.js';
 
-export default async function search(root, ctx, [mode]) {
+export default async function search(root, ctx, [mode, from]) {
   const childId = ctx.childId;
   const isWish = mode === 'wish';
+  // 予約候補の画面から来たときは、追加したら予約候補に戻る
+  const wishBack = from === 'reserve' ? 'reserve' : 'wishlist';
   let results = [];
 
   root.innerHTML = `
-    ${topBack(isWish ? `借りたい本を探す（${ctx.child.name}）` : '本をさがす', { back: isWish ? 'wishlist' : 'scan' })}
+    ${topBack(isWish ? `借りたい本を探す（${ctx.child.name}）` : '本をさがす', { back: isWish ? wishBack : 'scan' })}
     <main class="body">
       <form id="search-form" class="search-bar">
         <input class="input" type="search" name="q" placeholder="書名 または ISBN" autocomplete="off" required>
@@ -45,7 +47,7 @@ export default async function search(root, ctx, [mode]) {
       const borrowed = (await lib.loansOf(childId, book.id)).length;
       toast(!(await lib.addWish(childId, book.id)) ? 'この本はすでにリストにあります'
         : borrowed ? `「${book.title}」を追加しました（前に借りたことがあります）` : `「${book.title}」を追加しました`);
-      ctx.go('wishlist');
+      ctx.go(wishBack);
       return;
     }
     if (!session.add(childId, item)) toast('この本はすでに一覧にあります');

@@ -150,6 +150,8 @@ export default async function reserve(root, ctx) {
           <button class="link-btn small" data-unreserve="${esc(list[0].book.id)}">取り消す</button></div>`).join('')}
       </details>` : ''}
       <div class="kids">${kidChips(ctx.children, current.child.id)}</div>
+      <div class="add-wish"><b>＋ 予約したい本を追加</b><small>${esc(current.child.name)}の借りたい本に入り、予約候補に出ます</small>
+        <div class="two-btn"><a class="btn ghost sm" href="#/search/wish/reserve">🔍 書名で探す</a><a class="btn ghost sm" href="#/scan/wish/reserve">◉ バーコードで</a></div></div>
       <section class="kid-sec">
         ${rows.size ? '<p class="muted small">本を長押しすると、兄弟に移す・候補から外す・読んだ本に登録ができます。</p>' : ''}
         ${releases.length ? `<h4 class="sub-h">📣 新刊（最優先）</h4>${releases.map(row).join('')}` : ''}

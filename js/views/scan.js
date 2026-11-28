@@ -9,7 +9,7 @@ import { topKids, tabs } from '../app.js';
 // 「借りたことある？」の結果は画面を離れたら消してよいので、メモリにだけ置く
 const checkResults = [];
 
-export default async function scan(root, ctx, [mode]) {
+export default async function scan(root, ctx, [mode, from]) {
   // 借りたい本リストからの「スキャンで追加」は、借りたことある？モードと同じ画面で追加ボタンを使う
   const isWish = mode === 'wish';
   const isCheck = mode === 'check' || isWish;
@@ -18,7 +18,7 @@ export default async function scan(root, ctx, [mode]) {
   root.innerHTML = `
     ${topKids()}
     <main class="body">
-      ${isWish ? `<div class="wish-head"><a class="back-link" href="#/wishlist">‹ 借りたい本リスト</a><b>スキャンして借りたい本に追加</b></div>` : `
+      ${isWish ? `<div class="wish-head">${from === "reserve" ? `<a class="back-link" href="#/reserve">‹ 予約候補</a>` : `<a class="back-link" href="#/wishlist">‹ 借りたい本リスト</a>`}<b>スキャンして借りたい本に追加</b></div>` : `
       <div class="seg">
         <a href="#/scan" class="${isCheck ? '' : 'on'}">登録</a>
         <a href="#/scan/check" class="${isCheck ? 'on' : ''}">貸出履歴の確認</a>
@@ -33,7 +33,7 @@ export default async function scan(root, ctx, [mode]) {
       ${isCheck ? `<div id="results"></div>` : `
         <h3 class="sub-h">スキャンした本（${esc(ctx.child.name)}）</h3>
         <div id="list"></div>`}
-      <a class="link small" href="#/search${isWish ? '/wish' : ''}">${isWish ? '書名で探して追加' : 'バーコードがない本・ISBNを入力'} ›</a>
+      <a class="link small" href="#/search${isWish ? `/wish${from === "reserve" ? "/reserve" : ""}` : ''}">${isWish ? '書名で探して追加' : 'バーコードがない本・ISBNを入力'} ›</a>
     </main>
     ${isCheck ? '' : `<footer class="foot above-tabs"><button class="btn" id="next">登録へ</button></footer>`}
     ${tabs('scan')}`;
