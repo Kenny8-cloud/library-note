@@ -43,6 +43,15 @@ export default async function home(root, ctx) {
       <div class="ornament">❦</div>
     </header>
     <main class="home-body">
+      <form class="ask-claude" id="ask-claude">
+        <label for="ask-q">✦ Claudeに質問</label>
+        <div class="ask-row">
+          <textarea class="input" id="ask-q" rows="1" placeholder="例: 冬におすすめの絵本は？" enterkeyhint="send"></textarea>
+          <button class="btn sm" type="submit">送る</button>
+        </div>
+        <small>Claudeのアプリ（またはclaude.ai）が開き、質問が入った状態になります</small>
+      </form>
+
       <div class="due-card holdings-card">
         <div class="holdings">
           <div class="spine"><i style="height:30px"></i><i style="height:38px"></i><i style="height:26px"></i></div>
@@ -95,6 +104,28 @@ export default async function home(root, ctx) {
       </div>
     </main>
     ${tabs('home')}`;
+
+  // Claude に質問する。質問を入れた状態で Claude（アプリがあればアプリ）を開く。アプリの記録は送らない
+  const askForm = root.querySelector('#ask-claude');
+  const askQ = root.querySelector('#ask-q');
+  const grow = () => { askQ.style.height = 'auto'; askQ.style.height = `${Math.min(askQ.scrollHeight, 160)}px`; };
+  askQ.addEventListener('input', grow);
+  askQ.addEventListener('keydown', e => {
+    // 日本語の変換中の Enter は確定なので送らない
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); askForm.requestSubmit(); }
+  });
+  askForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const q = askQ.value.trim();
+    if (!q) { askQ.focus(); return; }
+    const a = document.createElement('a');
+    a.href = `https://claude.ai/new?q=${encodeURIComponent(q)}`;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.click();
+    askQ.value = '';
+    grow();
+  });
 
   // 最近借りた本の長押しメニュー
   longPress(root, key => {
