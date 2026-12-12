@@ -5,6 +5,7 @@ import { esc, cover, formatDate, toast, longPress } from '../ui.js';
 import { tabs } from '../app.js';
 import { releases, checkNewReleases, dismissRelease, wishRelease } from '../releases.js';
 import { defaultYear } from './review.js';
+import { adviceRecord, ADVICE_URL } from '../advice.js';
 
 const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
 
@@ -43,14 +44,15 @@ export default async function home(root, ctx) {
       <div class="ornament">❦</div>
     </header>
     <main class="home-body">
-      <form class="ask-claude" id="ask-claude">
-        <label for="ask-q">✦ Claudeに質問</label>
+      <section class="ask-claude">
+        <b>✦ Claudeに相談（本の相談室）</b>
+        <small>読書記録をもとに、次に読む本などをClaudeに聞けます</small>
         <div class="ask-row">
-          <textarea class="input" id="ask-q" rows="1" placeholder="例: 冬におすすめの絵本は？" enterkeyhint="send"></textarea>
-          <button class="btn sm" type="submit">送る</button>
+          <button class="btn sm" id="ask-copy">記録をコピーして相談室へ</button>
+          <a class="btn ghost sm" id="ask-open" href="${ADVICE_URL}" target="_blank" rel="noopener">相談室を開く</a>
         </div>
-        <small>Claudeのアプリ（またはclaude.ai）が開き、質問が入った状態になります</small>
-      </form>
+        <small>はじめてのときと、新しく本を登録したあとは「記録をコピーして」を押し、相談室の欄に貼り付けてください</small>
+      </section>
 
       <div class="due-card holdings-card">
         <div class="holdings">
@@ -105,26 +107,18 @@ export default async function home(root, ctx) {
     </main>
     ${tabs('home')}`;
 
-  // Claude に質問する。質問を入れた状態で Claude（アプリがあればアプリ）を開く。アプリの記録は送らない
-  const askForm = root.querySelector('#ask-claude');
-  const askQ = root.querySelector('#ask-q');
-  const grow = () => { askQ.style.height = 'auto'; askQ.style.height = `${Math.min(askQ.scrollHeight, 160)}px`; };
-  askQ.addEventListener('input', grow);
-  askQ.addEventListener('keydown', e => {
-    // 日本語の変換中の Enter は確定なので送らない
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); askForm.requestSubmit(); }
-  });
-  askForm.addEventListener('submit', e => {
-    e.preventDefault();
-    const q = askQ.value.trim();
-    if (!q) { askQ.focus(); return; }
-    const a = document.createElement('a');
-    a.href = `https://claude.ai/new?q=${encodeURIComponent(q)}`;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.click();
-    askQ.value = '';
-    grow();
+  // 本の相談室（Claude の中のページ）。記録はコピーしておき、相談室に貼り付けてもらう。
+  // iPhone はボタンを押した直後でないとコピーできないので、要約は先に作っておく
+  let record = null;
+  adviceRecord().then(t => { record = t; }).catch(() => {});
+  root.querySelector('#ask-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(record ?? await adviceRecord());
+      toast('記録をコピーしました。相談室の欄に貼り付けてください');
+    } catch {
+      toast('コピーできませんでした。相談室でバックアップファイルを選んでください');
+    }
+    root.querySelector('#ask-open').click();
   });
 
   // 最近借りた本の長押しメニュー

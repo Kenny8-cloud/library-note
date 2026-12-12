@@ -551,7 +551,8 @@ textarea.input { width: 100%; font-size: 15px; margin: 8px 0; }
 .sheet-back.ask { z-index: 60; }
 .btn.danger { background: #b5452f; border-color: #b5452f; color: #fff; }
 .ask-claude { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
-.ask-claude label { font-weight: 600; font-size: 14px; color: var(--warn); }
+.ask-claude b { font-weight: 600; font-size: 15px; color: var(--warn); }
+.ask-claude .ask-row .btn { flex: 1; text-align: center; }
 .ask-claude .ask-row { display: flex; gap: 8px; align-items: flex-end; }
 .ask-claude textarea { flex: 1; resize: none; min-height: 40px; line-height: 1.5; font: inherit; }
 .ask-claude small { color: var(--sub); font-size: 11px; }

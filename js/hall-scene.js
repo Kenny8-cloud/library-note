@@ -2,15 +2,15 @@
 // 本や棚は材質ごとに1つの形にまとめる。three.js は図書室に入るときだけ読み込むので、引数で受け取る
 import { coverSources } from './ui.js';
 
-const W = 4.5, L = 8, H = 7.6;            // 部屋の幅の半分・奥行きの半分・天井の高さ
+const W = 6.75, L = 8, H = 7.6;            // 部屋の幅の半分・奥行きの半分・天井の高さ
 const GY = 3.4;                            // 2階の床の高さ
 const D = 0.36, UNIT = 1.2;                // 本棚の奥行きと1本の幅
 const ROWS = 7, ROW = 0.42, BASE = 0.14;   // 棚の段数・1段の高さ・台座
 const CASE_H = BASE + ROWS * ROW + 0.1;
-const EDGE_X = 3.05, EDGE_Z = 6.55;        // 2階の回廊の内側の端
+const EDGE_X = W - 1.45, EDGE_Z = 6.55;        // 2階の回廊の内側の端
 const COLUMN_Z = [-6, -3.6, -1.2, 1.2, 3.6, 6];
-const STAIR = { x: 2.15, z: -4.8, r: 0.85 };
-const SKY = { x: 1.6, z: 3.2 };            // 天窓の大きさの半分
+const STAIR = { x: W - 2.35, z: -4.8, r: 0.85 };
+const SKY = { x: 2.4, z: 3.2 };            // 天窓の大きさの半分
 const ATLAS = 2048, COLS = 28, CELL_ROWS = 20;   // 表紙を並べる画像の大きさとマスの数
 const CW = ATLAS / COLS, CH = ATLAS / CELL_ROWS;
 const PER_ATLAS = COLS * CELL_ROWS - 1;   // 最初の1マスは本の小口の色に使う
@@ -18,6 +18,7 @@ const PER_ATLAS = COLS * CELL_ROWS - 1;   // 最初の1マスは本の小口の�
 export const EYE = 1.5;
 export const FLOOR_Y = [0, GY];
 export const STAIR_POS = STAIR;
+export const HALF_W = W;
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 function randomizer(seed) {
@@ -34,12 +35,12 @@ const hash = s => { let h = 7; for (const c of String(s)) h = (Math.imul(h, 31) 
 // 天窓・シャンデリア・回廊の下と上のランプ。本棚の陰は回廊の下だけ暗くして表す
 function makeLights() {
   const list = [];
-  for (const z of [-3.4, 3.4]) list.push({ x: 0, y: 4.9, z, r: 8, i: 0.75, c: [1, 0.72, 0.42], kind: 'hall' });
+  for (const z of [-3.4, 3.4]) list.push({ x: 0, y: 4.9, z, r: 10, i: 0.75, c: [1, 0.72, 0.42], kind: 'hall' });
   for (const z of COLUMN_Z) for (const s of [-1, 1]) {
-    list.push({ x: s * 3.3, y: 2.9, z, r: 3.1, i: 0.62, c: [1, 0.68, 0.38], kind: 'low' });
-    list.push({ x: s * 3.5, y: 6.5, z, r: 3.3, i: 0.5, c: [1, 0.7, 0.42], kind: 'high' });
+    list.push({ x: s * (W - 1.2), y: 2.9, z, r: 3.1, i: 0.62, c: [1, 0.68, 0.38], kind: 'low' });
+    list.push({ x: s * (W - 1), y: 6.5, z, r: 3.3, i: 0.5, c: [1, 0.7, 0.42], kind: 'high' });
   }
-  for (const x of [-2.4, 0, 2.4]) for (const s of [-1, 1]) {
+  for (const x of [-3.6, 0, 3.6]) for (const s of [-1, 1]) {
     list.push({ x, y: 2.9, z: s * 6.9, r: 3.1, i: 0.62, c: [1, 0.68, 0.38], kind: 'low' });
     list.push({ x, y: 6.5, z: s * 7, r: 3.3, i: 0.5, c: [1, 0.7, 0.42], kind: 'high' });
   }
@@ -562,7 +563,7 @@ export function buildHall(T, entries) {
     const x = s * (EDGE_X + 0.1);
     gold.beam([x, 2.55, z], [x + s * 0.14, 2.72, z], 0.025, [1, 1, 1]);
     glows.small.push(x + s * 0.14, 2.78, z);
-    glows.small.push(s * 3.5, 6.72, z);
+    glows.small.push(s * (W - 1), 6.72, z);
   }
 
   // 本棚の場所。[壁, 何本目] を奥の壁から右回りに
@@ -573,7 +574,7 @@ export function buildHall(T, entries) {
     return Array.from({ length: n }, (_, i) => ({ F, u0: -n * UNIT / 2 + i * UNIT, y0, wall: w, index: i, count: n }));
   };
   for (const y0 of [0, GY]) for (let w = 0; w < 4; w++) units.push(...unitsOf(w, y0));
-  const isDisplay = c => c.y0 === 0 && c.wall === 0 && (c.index === 2 || c.index === 3);
+  const isDisplay = c => c.y0 === 0 && c.wall === 0 && Math.abs(c.index - (c.count - 1) / 2) <= 0.5;
 
   // 棚に入りきるよう、本が増えたら1段の冊数を増やす（本棚1本は7段）。年の変わり目で棚が余る分も見込む
   const shelfUnits = units.filter(c => !isDisplay(c)).length;
@@ -632,7 +633,7 @@ export function buildHall(T, entries) {
 
   // 中央のじゅうたん
   const carpet = new Geo();
-  carpet.quad([[-1.2, 0.012, -6.2], [1.2, 0.012, -6.2], [1.2, 0.012, 6.6], [-1.2, 0.012, 6.6]], [0, 0, 1, 0, 1, 1, 0, 1], [0, 1, 0], [1.1, 1.1, 1.1]);
+  carpet.quad([[-1.6, 0.012, -6.2], [1.6, 0.012, -6.2], [1.6, 0.012, 6.6], [-1.6, 0.012, 6.6]], [0, 0, 1, 0, 1, 1, 0, 1], [0, 1, 0], [1.1, 1.1, 1.1]);
   const carpetMesh = carpet.mesh(T, basic(keep(texture(T, carpetCanvas(), false))), { kind: 'floor' });
   scene.add(carpetMesh);
   pickable.push(carpetMesh);

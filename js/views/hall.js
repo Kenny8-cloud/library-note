@@ -2,7 +2,7 @@
 // three.js は容量が大きいので、この画面に入るときに読み込む
 import * as lib from '../library.js';
 import { esc, cover, formatDate, toast } from '../ui.js';
-import { buildHall, coverTexture, loadCoverImage, paintCover, plainCover, spineColor, EYE, FLOOR_Y, STAIR_POS } from '../hall-scene.js';
+import { buildHall, coverTexture, loadCoverImage, paintCover, plainCover, spineColor, EYE, FLOOR_Y, STAIR_POS, HALF_W } from '../hall-scene.js';
 import { musicOn, setMusicOn, startMusic, stopMusic } from '../hall-music.js';
 
 const THREE_URL = 'https://unpkg.com/three@0.160.0/build/three.module.min.js';
@@ -22,12 +22,12 @@ const lerp = (a, b, t) => a + (b - a) * t;
 // 歩ける範囲。1階は棚の手前まで、2階は回廊の上だけ
 function walkable(x, z, level) {
   if (level === 0) {
-    x = clamp(x, -3.5, 3.5);
+    x = clamp(x, -(HALF_W - 1), HALF_W - 1);
     z = clamp(z, -7.1, 7.1);
     const dx = x - STAIR_POS.x, dz = z - STAIR_POS.z, d = Math.hypot(dx, dz) || 1, min = STAIR_POS.r + 0.35;
     return d < min ? [STAIR_POS.x + dx / d * min, STAIR_POS.z + dz / d * min] : [x, z];
   }
-  x = clamp(x, -3.75, 3.75);
+  x = clamp(x, -(HALF_W - 0.75), HALF_W - 0.75);
   z = clamp(z, -7.3, 7.3);
   const IX = 3.3, IZ = 6.8;
   if (Math.abs(x) < IX && Math.abs(z) < IZ) {
@@ -184,7 +184,7 @@ export default async function hall(root, ctx) {
     };
     const toggleFloor = () => {
       if (pose.level) teleport({ level: 0, x: STAIR_POS.x - 1.2, z: STAIR_POS.z + 1.6, yaw: 0.5, pitch: 0.1 });
-      else teleport({ level: 1, x: 3.5, z: STAIR_POS.z, yaw: Math.PI / 2, pitch: -0.12 });
+      else teleport({ level: 1, x: HALF_W - 1, z: STAIR_POS.z, yaw: Math.PI / 2, pitch: -0.12 });
     };
     // 本の真正面の、少し離れた場所へ
     const standBefore = (center, normal, level) => {
